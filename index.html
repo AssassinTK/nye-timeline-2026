@@ -44,8 +44,8 @@ main{padding-top:14px}
 .bar{position:absolute;left:0;bottom:0;height:6px;width:100%;transform-origin:0 0;background:rgba(5,32,41,.55)}
 .idle .bar{background:var(--line)}
 
-.board{overflow:auto;max-height:calc(100vh - 318px);min-height:360px;border:1px solid var(--line);border-radius:14px}
-table{table-layout:fixed;border-collapse:separate;border-spacing:3px;width:100%;min-width:1080px;font-size:13.5px;line-height:1.3}
+.board{overflow:auto;max-height:calc(100dvh - 318px);min-height:360px;border:1px solid var(--line);border-radius:14px}
+table{table-layout:fixed;border-collapse:separate;border-spacing:3px;width:100%;min-width:1040px;font-size:13.5px;line-height:1.3}
 th{position:sticky;top:0;z-index:2;background:var(--c,var(--bg));color:#052029;padding:7px 4px;font-size:15px;border-radius:6px}
 th small{display:block;font-size:13px;font-weight:600}
 td{background:var(--c);color:#052029;font-weight:600;text-align:center;padding:7px 5px;border-radius:6px;white-space:pre-line;height:56px}
@@ -57,6 +57,17 @@ tr.on td{box-shadow:0 0 0 3px #fff}
 tr.on td.when{background:var(--hot);color:#fff}
 tr.past td{opacity:.38}
 tr.past td.when{opacity:1;color:var(--dim)}
+
+.ph{margin-bottom:20px}
+.ph h3{position:sticky;top:64px;z-index:3;display:flex;align-items:baseline;gap:10px;margin:0 -4px 8px;padding:8px 12px;border-radius:10px;background:var(--bg);font-size:17px}
+.ph h3 .num{font-size:24px;line-height:1.1}
+.ph.on h3{background:var(--hot);color:#fff}
+.ph.past{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{text-align:left;border-radius:12px;padding:9px 9px 10px 11px;background:var(--c);color:#052029;display:flex;flex-direction:column}
+.cell b{font-size:13.5px;font-weight:700}
+.cell .task{font-size:15px;font-weight:800;line-height:1.3;white-space:pre-line}
+.rest{margin:8px 4px 0;color:var(--dim);font-size:15px}
 
 .solo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
 .now{position:sticky;top:84px}
@@ -93,7 +104,6 @@ h3{font-size:18px;margin:24px 4px 8px}
 
 footer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#03161d;border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
 .play{display:flex;gap:14px;align-items:center}
-#go{flex:none;min-width:104px;border-radius:24px;background:var(--hot);color:#fff;font-weight:800;padding:0 18px}
 #t2{flex:none;font-size:22px;font-weight:800}
 #live{flex:none;border-radius:24px;border:1px solid var(--line);padding:0 16px;font-weight:700}
 #live[hidden]{display:none}
@@ -103,9 +113,11 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--hot)}
 .jump button.on{background:var(--ink);color:var(--bg);font-weight:700}
 
 @media(max-width:760px){
+.pad{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 header{height:138px}header .pad{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}#mug{width:60px;position:absolute;right:20px;top:26px}
 .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px 12px 15px}.card .task{font-size:16px}
 .solo{grid-template-columns:minmax(0,1fr)}.now{position:static}.big h2{font-size:36px}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.step{transition:none}}
 </style>
 </head>
@@ -135,7 +147,6 @@ header{height:138px}header .pad{flex-direction:column;align-items:flex-start;jus
 <main class="pad" id="view"></main>
 <footer><div class="pad">
   <div class="play">
-    <button id="go">▶ 預演</button>
     <span id="t2" class="num"></span>
     <input id="scrub" type="range" min="17" max="27" step="0.0166667" aria-label="拖曳時間">
     <button id="live" hidden>回到現在</button>
@@ -144,7 +155,7 @@ header{height:138px}header .pad{flex-direction:column;align-items:flex-start;jus
 </div></footer>
 <script>
 {
-const DATA = {"people": [{"name": "桑", "tag": "", "role": "duty", "code": "D", "hours": "11–15／18–24", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "D", "text": "帶位\n說明掃碼點餐", "cover": ""}, {"a": 19, "b": 20, "code": "D", "text": "巡場\n看出餐進度", "cover": ""}, {"a": 20, "b": 20.5, "code": "休", "text": "休息", "cover": ""}, {"a": 20.5, "b": 21, "code": "D", "text": "桌邊結帳\n清場", "cover": ""}, {"a": 21, "b": 21.5, "code": "D", "text": "跨年投影\n確認各站就位", "cover": ""}, {"a": 21.5, "b": 22, "code": "D", "text": "帶位\n確認各站就位", "cover": ""}, {"a": 22, "b": 22.5, "code": "D", "text": "開發票、巡場", "cover": ""}, {"a": 22.5, "b": 23, "code": "D", "text": "關帳\n廁所檢查表", "cover": ""}, {"a": 23, "b": 23.5, "code": "D", "text": "啤酒比賽主持", "cover": ""}, {"a": 23.5, "b": 24, "code": "D", "text": "準備跨年倒數\n00:00 duty 交法蘭", "cover": ""}, {"a": 24, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "關帳・發票", "a": 22.5, "b": 23, "done": "帳關完"}]}, {"name": "貝蒂", "tag": "", "role": "吧台", "code": "B", "hours": "17–19／20–03", "blocks": [{"a": 17, "b": 18, "code": "B", "text": "吧台備料、開場", "cover": ""}, {"a": 18, "b": 19, "code": "B", "text": "出杯", "cover": ""}, {"a": 19, "b": 20, "code": "休", "text": "休息", "cover": ""}, {"a": 20, "b": 20.5, "code": "B", "text": "出杯", "cover": ""}, {"a": 20.5, "b": 21, "code": "B", "text": "準備第二輪酒水", "cover": ""}, {"a": 21, "b": 21.5, "code": "B", "text": "吧台準備飲品\n第二輪酒水上台", "cover": ""}, {"a": 21.5, "b": 22, "code": "B", "text": "出酒水", "cover": ""}, {"a": 22, "b": 22.5, "code": "B", "text": "視情況補酒水", "cover": ""}, {"a": 22.5, "b": 23, "code": "B", "text": "備比賽啤酒、杯子\n視情況補酒水", "cover": ""}, {"a": 23, "b": 23.5, "code": "B", "text": "比賽倒酒\n補最後一次酒水", "cover": ""}, {"a": 23.5, "b": 24, "code": "B", "text": "倒數出酒\n開始收吧", "cover": ""}, {"a": 24, "b": 25, "code": "B", "text": "收吧", "cover": ""}, {"a": 25, "b": 25.5, "code": "B", "text": "酒水盤點", "cover": ""}, {"a": 25.5, "b": 26, "code": "B", "text": "吧台收尾\n收佈置、關投影", "cover": ""}, {"a": 26, "b": 27, "code": "B", "text": "set 桌\n最後巡視、鎖門", "cover": ""}], "closing": [{"station": "吧台", "a": 23.5, "b": 26, "done": "收吧、盤點、台面收尾"}, {"station": "L1L2 窗邊佈置", "a": 25.5, "b": 26, "done": "佈置拆下收好"}, {"station": "投影・布幕", "a": 25.5, "b": 26, "done": "投影關機、布幕收起"}, {"station": "set 桌・鎖門", "a": 26, "b": 27, "done": "隔天桌面就位、鎖門"}]}, {"name": "法蘭", "tag": "", "role": "沙漠", "code": "S", "hours": "12–16／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "S", "text": "協助掃碼點餐\n走餐、走飲料", "cover": ""}, {"a": 19, "b": 20, "code": "S", "text": "巡桌、加點、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "S", "text": "兼 duty 拉 call\n沙漠收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "S", "text": "L1、L2 窗邊\n佈置", "cover": ""}, {"a": 21.5, "b": 22, "code": "S", "text": "帶位、說明自助", "cover": ""}, {"a": 22, "b": 22.5, "code": "S", "text": "收桌、收空盤", "cover": ""}, {"a": 22.5, "b": 23, "code": "S", "text": "收桌\n收比賽報名", "cover": ""}, {"a": 23, "b": 23.5, "code": "S", "text": "比賽量距離、記分\n確認參賽者滿18歲", "cover": ""}, {"a": 23.5, "b": 24, "code": "S", "text": "倒數就位\n門口、戶外", "cover": ""}, {"a": 24, "b": 25, "code": "D", "text": "巡場送客\n確認各站進度", "cover": "duty"}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}, {"name": "芃萱", "tag": "", "role": "沙漠", "code": "S", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "S", "text": "走餐、走飲料\n收空盤", "cover": ""}, {"a": 19, "b": 20, "code": "S", "text": "走餐、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "S", "text": "收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "S", "text": "L1、L2 窗邊\n佈置", "cover": ""}, {"a": 21.5, "b": 22, "code": "S", "text": "帶位、發餐盤", "cover": ""}, {"a": 22, "b": 23, "code": "S", "text": "收空盤、補備品", "cover": ""}, {"a": 23, "b": 23.5, "code": "S", "text": "收比賽空杯\n沙漠收空盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "S", "text": "倒數就位\n整理桌面", "cover": ""}, {"a": 24, "b": 25, "code": "S", "text": "沙漠區\n收桌、撤黑籃\n抓沙漠餐具", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "沙漠區", "a": 24, "b": 25, "done": "收桌、撤黑籃、餐具抓回碗區"}]}, {"name": "奕宣", "tag": "", "role": "叢林", "code": "J", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "J", "text": "協助掃碼點餐\n走餐、走飲料", "cover": ""}, {"a": 19, "b": 20, "code": "J", "text": "巡桌、加點、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "J", "text": "拉 call、收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "J", "text": "結帳、收桌", "cover": ""}, {"a": 21, "b": 21.5, "code": "J", "text": "G4G5 set IBM桌\n桌巾、餐盤、立牌", "cover": ""}, {"a": 21.5, "b": 22, "code": "J", "text": "帶位、說明自助\n顧 G4G5 buffet", "cover": ""}, {"a": 22, "b": 22.5, "code": "休", "text": "休息", "cover": ""}, {"a": 22.5, "b": 23, "code": "J", "text": "巡 G4G5 buffet\n少於1/3 call菜口", "cover": ""}, {"a": 23, "b": 23.5, "code": "J", "text": "整理桌面\nG4G5 收空盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "J", "text": "倒數就位\n整理桌面", "cover": ""}, {"a": 24, "b": 25, "code": "J", "text": "叢林\n收桌、撤黑籃\n抓叢林餐具", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "叢林區", "a": 24, "b": 25, "done": "收桌、撤黑籃、餐具抓回碗區"}]}, {"name": "勇慶", "tag": "第一天", "role": "叢林", "code": "J", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "J", "text": "跟著奕宣\n認桌號、走餐、收空盤", "cover": ""}, {"a": 19, "b": 20, "code": "J", "text": "跟著奕宣\n收桌、擦桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "J", "text": "跟著奕宣\n收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "J", "text": "跟著奕宣\n收桌、撤黑籃", "cover": ""}, {"a": 21, "b": 21.5, "code": "J", "text": "跟著奕宣\nG4G5 set IBM桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "J", "text": "跟著奕宣\n發餐盤、顧 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "休", "text": "休息", "cover": ""}, {"a": 22.5, "b": 23, "code": "J", "text": "跟著奕宣\n叢林收桌、收空盤", "cover": ""}, {"a": 23, "b": 23.5, "code": "J", "text": "跟著奕宣\n整理桌面", "cover": ""}, {"a": 23.5, "b": 24, "code": "J", "text": "跟著奕宣\n倒數就位", "cover": ""}, {"a": 24, "b": 25, "code": "J", "text": "跟著奕宣\nG4G5 收空盤\n空菜盤先撤", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}, {"name": "Yuna", "tag": "", "role": "跑菜1", "code": "R", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "R", "text": "走餐", "cover": ""}, {"a": 19, "b": 20.5, "code": "R", "text": "走餐、洗碗", "cover": ""}, {"a": 20.5, "b": 21, "code": "S", "text": "收桌、結帳", "cover": "沙漠"}, {"a": 21, "b": 21.5, "code": "R", "text": "第一輪收桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "上菜到 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "J", "text": "巡 G4G5 buffet\n少於1/3 call菜口", "cover": "叢林"}, {"a": 22.5, "b": 23, "code": "休", "text": "休息", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "收大碗盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "收盤、洗碗", "cover": ""}, {"a": 24, "b": 25, "code": "R", "text": "收大碗盤\n00:30 起收戶外", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "戶外", "a": 24.5, "b": 25, "done": "桌椅收齊、垃圾清掉、桌面擦過"}]}, {"name": "胖", "tag": "", "role": "跑菜2", "code": "R", "hours": "17–20／21–03", "blocks": [{"a": 17, "b": 18, "code": "D", "text": "開場檢查\n掃碼立牌、餐具、桌面", "cover": "duty"}, {"a": 18, "b": 19, "code": "R", "text": "走餐\n回收餐盤", "cover": ""}, {"a": 19, "b": 20, "code": "B", "text": "出杯", "cover": "吧台"}, {"a": 20, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "R", "text": "第一輪收桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "上菜到 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "J", "text": "叢林收空盤\n走餐 G4G5", "cover": "叢林"}, {"a": 22.5, "b": 23, "code": "R", "text": "走餐 G4G5\n兼洗碗", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "撤黑籃、擦餐具", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "擦餐具", "cover": ""}, {"a": 24, "b": 25, "code": "S", "text": "幫沙漠\n收桌、撤黑籃", "cover": "沙漠"}, {"a": 25, "b": 25.5, "code": "D", "text": "兩區剩桌收完\nG4G5 撤桌歸位", "cover": "duty"}, {"a": 25.5, "b": 26, "code": "R", "text": "掃廁所\n洗剩下的碗", "cover": ""}, {"a": 26, "b": 27, "code": "R", "text": "大碗盤歸大庫房\n餐具裝耐熱袋\n倒垃圾、拍重量表", "cover": ""}], "closing": [{"station": "廁所", "a": 25.5, "b": 26, "done": "掃地、清垃圾、補衛生紙"}, {"station": "G4G5 buffet", "a": 25, "b": 25.5, "done": "撤桌、set 回原位"}, {"station": "碗區・大碗盤", "a": 26, "b": 27, "done": "剩下的洗完、大碗盤歸大庫房"}, {"station": "垃圾", "a": 26, "b": 27, "done": "倒垃圾、拍重量表給貝歐"}]}, {"name": "小羊", "tag": "", "role": "跑菜3", "code": "R", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 20.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "S", "text": "收桌、撤黑籃", "cover": "沙漠"}, {"a": 21, "b": 21.5, "code": "R", "text": "洗碗、備餐盤", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "備餐盤、洗碗\n沒事出來收桌", "cover": ""}, {"a": 22, "b": 22.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 22.5, "b": 23, "code": "休", "text": "休息", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "洗碗", "cover": ""}, {"a": 24, "b": 25, "code": "R", "text": "洗碗\n大碗盤歸大庫房", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}], "phases": [{"a": 17, "b": 18, "name": "開場"}, {"a": 18, "b": 19, "name": "第一輪進場"}, {"a": 19, "b": 20, "name": "第一輪用餐"}, {"a": 20, "b": 20.5, "name": "陸續拉call"}, {"a": 20.5, "b": 21, "name": "陸續離場"}, {"a": 21, "b": 21.5, "name": "轉場・全員上"}, {"a": 21.5, "b": 22, "name": "第二輪進場・全員就位"}, {"a": 22, "b": 22.5, "name": "自助用餐"}, {"a": 22.5, "b": 23, "name": "自助用餐"}, {"a": 23, "b": 23.5, "name": "啤酒比賽"}, {"a": 23.5, "b": 24, "name": "倒數看煙火"}, {"a": 24, "b": 25, "name": "陸續離場"}, {"a": 25, "b": 25.5, "name": "全場淨空"}, {"a": 25.5, "b": 26, "name": "全場淨空"}, {"a": 26, "b": 27, "name": "收尾"}]};
+const DATA = {"people": [{"name": "桑", "tag": "", "role": "duty", "code": "D", "hours": "11–15／18–24", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "D", "text": "帶位\n說明掃碼點餐", "cover": ""}, {"a": 19, "b": 20, "code": "D", "text": "巡場\n看出餐進度", "cover": ""}, {"a": 20, "b": 20.5, "code": "休", "text": "休息", "cover": ""}, {"a": 20.5, "b": 21, "code": "D", "text": "桌邊結帳\n清場", "cover": ""}, {"a": 21, "b": 21.5, "code": "D", "text": "跨年投影\n確認各站就位", "cover": ""}, {"a": 21.5, "b": 22, "code": "D", "text": "帶位\n確認各站就位", "cover": ""}, {"a": 22, "b": 22.5, "code": "D", "text": "開發票、巡場", "cover": ""}, {"a": 22.5, "b": 23, "code": "D", "text": "關帳\n廁所檢查表", "cover": ""}, {"a": 23, "b": 23.5, "code": "D", "text": "啤酒比賽主持", "cover": ""}, {"a": 23.5, "b": 24, "code": "D", "text": "準備跨年倒數\n00:00 duty 交法蘭", "cover": ""}, {"a": 24, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "關帳・發票", "a": 22.5, "b": 23, "done": "帳關完"}]}, {"name": "貝蒂", "tag": "", "role": "吧台", "code": "B", "hours": "17–19／20–03", "blocks": [{"a": 17, "b": 18, "code": "B", "text": "吧台備料、開場", "cover": ""}, {"a": 18, "b": 19, "code": "B", "text": "出杯", "cover": ""}, {"a": 19, "b": 20, "code": "休", "text": "休息", "cover": ""}, {"a": 20, "b": 20.5, "code": "B", "text": "出杯", "cover": ""}, {"a": 20.5, "b": 21, "code": "B", "text": "準備第二輪酒水", "cover": ""}, {"a": 21, "b": 21.5, "code": "B", "text": "吧台準備飲品\n第二輪酒水上台", "cover": ""}, {"a": 21.5, "b": 22, "code": "B", "text": "出酒水", "cover": ""}, {"a": 22, "b": 22.5, "code": "B", "text": "視情況補酒水", "cover": ""}, {"a": 22.5, "b": 23, "code": "B", "text": "備比賽啤酒、杯子\n視情況補酒水", "cover": ""}, {"a": 23, "b": 23.5, "code": "B", "text": "比賽倒酒\n補最後一次酒水", "cover": ""}, {"a": 23.5, "b": 24, "code": "B", "text": "倒數出酒\n開始收吧", "cover": ""}, {"a": 24, "b": 25, "code": "B", "text": "收吧", "cover": ""}, {"a": 25, "b": 25.5, "code": "B", "text": "酒水盤點", "cover": ""}, {"a": 25.5, "b": 26, "code": "B", "text": "吧台收尾\n收佈置、關投影", "cover": ""}, {"a": 26, "b": 27, "code": "B", "text": "set 桌\n最後巡視、鎖門", "cover": ""}], "closing": [{"station": "吧台", "a": 23.5, "b": 26, "done": "收吧、盤點、台面收尾"}, {"station": "L1L2 窗邊佈置", "a": 25.5, "b": 26, "done": "佈置拆下收好"}, {"station": "投影・布幕", "a": 25.5, "b": 26, "done": "投影關機、布幕收起"}, {"station": "set 桌・鎖門", "a": 26, "b": 27, "done": "隔天桌面就位、鎖門"}]}, {"name": "法蘭", "tag": "", "role": "沙漠", "code": "S", "hours": "12–16／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "S", "text": "協助掃碼點餐\n走餐、走飲料", "cover": ""}, {"a": 19, "b": 20, "code": "S", "text": "巡桌、加點、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "S", "text": "兼 duty 拉 call\n沙漠收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "S", "text": "L1、L2 窗邊\n佈置", "cover": ""}, {"a": 21.5, "b": 22, "code": "S", "text": "帶位、說明自助", "cover": ""}, {"a": 22, "b": 22.5, "code": "S", "text": "收桌、收空盤", "cover": ""}, {"a": 22.5, "b": 23, "code": "S", "text": "收桌\n收比賽報名", "cover": ""}, {"a": 23, "b": 23.5, "code": "S", "text": "比賽量距離、記分\n確認滿18歲", "cover": ""}, {"a": 23.5, "b": 24, "code": "S", "text": "倒數就位\n門口、戶外", "cover": ""}, {"a": 24, "b": 25, "code": "D", "text": "巡場送客\n確認各站進度", "cover": "duty"}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}, {"name": "芃萱", "tag": "", "role": "沙漠", "code": "S", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "S", "text": "走餐、走飲料\n收空盤", "cover": ""}, {"a": 19, "b": 20, "code": "S", "text": "走餐、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "S", "text": "收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "S", "text": "L1、L2 窗邊\n佈置", "cover": ""}, {"a": 21.5, "b": 22, "code": "S", "text": "帶位、發餐盤", "cover": ""}, {"a": 22, "b": 23, "code": "S", "text": "收空盤、補備品", "cover": ""}, {"a": 23, "b": 23.5, "code": "S", "text": "收比賽空杯\n沙漠收空盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "S", "text": "倒數就位\n整理桌面", "cover": ""}, {"a": 24, "b": 25, "code": "S", "text": "沙漠區\n收桌、撤黑籃\n抓沙漠餐具", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "沙漠區", "a": 24, "b": 25, "done": "收桌、撤黑籃、餐具抓回碗區"}]}, {"name": "奕宣", "tag": "", "role": "叢林", "code": "J", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "J", "text": "協助掃碼點餐\n走餐、走飲料", "cover": ""}, {"a": 19, "b": 20, "code": "J", "text": "巡桌、加點、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "J", "text": "拉 call、收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "J", "text": "結帳、收桌", "cover": ""}, {"a": 21, "b": 21.5, "code": "J", "text": "G4G5 set IBM桌\n桌巾、餐盤、立牌", "cover": ""}, {"a": 21.5, "b": 22, "code": "J", "text": "帶位、說明自助\n顧 G4G5 buffet", "cover": ""}, {"a": 22, "b": 22.5, "code": "休", "text": "休息", "cover": ""}, {"a": 22.5, "b": 23, "code": "J", "text": "巡 G4G5 buffet\n少於1/3 call菜口", "cover": ""}, {"a": 23, "b": 23.5, "code": "J", "text": "整理桌面\nG4G5 收空盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "J", "text": "倒數就位\n整理桌面", "cover": ""}, {"a": 24, "b": 25, "code": "J", "text": "叢林\n收桌、撤黑籃\n抓叢林餐具", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "叢林區", "a": 24, "b": 25, "done": "收桌、撤黑籃、餐具抓回碗區"}]}, {"name": "勇慶", "tag": "第一天", "role": "叢林", "code": "J", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "J", "text": "跟著奕宣\n認桌號、走餐、收空盤", "cover": ""}, {"a": 19, "b": 20, "code": "J", "text": "跟著奕宣\n收桌、擦桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "J", "text": "跟著奕宣\n收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "J", "text": "跟著奕宣\n收桌、撤黑籃", "cover": ""}, {"a": 21, "b": 21.5, "code": "J", "text": "跟著奕宣\nG4G5 set IBM桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "J", "text": "跟著奕宣\n發餐盤、顧 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "休", "text": "休息", "cover": ""}, {"a": 22.5, "b": 23, "code": "J", "text": "跟著奕宣\n叢林收桌、收空盤", "cover": ""}, {"a": 23, "b": 23.5, "code": "J", "text": "跟著奕宣\n整理桌面", "cover": ""}, {"a": 23.5, "b": 24, "code": "J", "text": "跟著奕宣\n倒數就位", "cover": ""}, {"a": 24, "b": 25, "code": "J", "text": "跟著奕宣\nG4G5 收空盤\n空菜盤先撤", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}, {"name": "Yuna", "tag": "", "role": "跑菜1", "code": "R", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "R", "text": "走餐", "cover": ""}, {"a": 19, "b": 20.5, "code": "R", "text": "走餐、洗碗", "cover": ""}, {"a": 20.5, "b": 21, "code": "S", "text": "收桌、結帳", "cover": "沙漠"}, {"a": 21, "b": 21.5, "code": "R", "text": "第一輪收桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "上菜到 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "J", "text": "巡 G4G5 buffet\n少於1/3 call菜口", "cover": "叢林"}, {"a": 22.5, "b": 23, "code": "休", "text": "休息", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "收大碗盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "收盤、洗碗", "cover": ""}, {"a": 24, "b": 25, "code": "R", "text": "收大碗盤\n00:30 起收戶外", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "戶外", "a": 24.5, "b": 25, "done": "桌椅收齊、垃圾清掉、桌面擦過"}]}, {"name": "胖", "tag": "", "role": "跑菜2", "code": "R", "hours": "17–20／21–03", "blocks": [{"a": 17, "b": 18, "code": "D", "text": "開場檢查\n掃碼立牌、餐具、桌面", "cover": "duty"}, {"a": 18, "b": 19, "code": "R", "text": "走餐\n回收餐盤", "cover": ""}, {"a": 19, "b": 20, "code": "B", "text": "出杯", "cover": "吧台"}, {"a": 20, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "R", "text": "第一輪收桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "上菜到 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "J", "text": "叢林收空盤\n走餐 G4G5", "cover": "叢林"}, {"a": 22.5, "b": 23, "code": "R", "text": "走餐 G4G5\n兼洗碗", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "撤黑籃、擦餐具", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "擦餐具", "cover": ""}, {"a": 24, "b": 25, "code": "S", "text": "幫沙漠\n收桌、撤黑籃", "cover": "沙漠"}, {"a": 25, "b": 25.5, "code": "D", "text": "兩區剩桌收完\nG4G5 撤桌歸位", "cover": "duty"}, {"a": 25.5, "b": 26, "code": "R", "text": "掃廁所\n洗剩下的碗", "cover": ""}, {"a": 26, "b": 27, "code": "R", "text": "大碗盤歸大庫房\n餐具裝耐熱袋\n倒垃圾、拍重量表", "cover": ""}], "closing": [{"station": "廁所", "a": 25.5, "b": 26, "done": "掃地、清垃圾、補衛生紙"}, {"station": "G4G5 buffet", "a": 25, "b": 25.5, "done": "撤桌、set 回原位"}, {"station": "碗區・大碗盤", "a": 26, "b": 27, "done": "剩下的洗完、大碗盤歸大庫房"}, {"station": "垃圾", "a": 26, "b": 27, "done": "倒垃圾、拍重量表給貝歐"}]}, {"name": "小羊", "tag": "", "role": "跑菜3", "code": "R", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 20.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "S", "text": "收桌、撤黑籃", "cover": "沙漠"}, {"a": 21, "b": 21.5, "code": "R", "text": "洗碗、備餐盤", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "備餐盤、洗碗\n沒事出來收桌", "cover": ""}, {"a": 22, "b": 22.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 22.5, "b": 23, "code": "休", "text": "休息", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "洗碗", "cover": ""}, {"a": 24, "b": 25, "code": "R", "text": "洗碗\n大碗盤歸大庫房", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}], "phases": [{"a": 17, "b": 18, "name": "開場"}, {"a": 18, "b": 19, "name": "第一輪進場"}, {"a": 19, "b": 20, "name": "第一輪用餐"}, {"a": 20, "b": 20.5, "name": "陸續拉call"}, {"a": 20.5, "b": 21, "name": "陸續離場"}, {"a": 21, "b": 21.5, "name": "轉場・全員上"}, {"a": 21.5, "b": 22, "name": "第二輪進場・全員就位"}, {"a": 22, "b": 22.5, "name": "自助用餐"}, {"a": 22.5, "b": 23, "name": "自助用餐"}, {"a": 23, "b": 23.5, "name": "啤酒比賽"}, {"a": 23.5, "b": 24, "name": "倒數看煙火"}, {"a": 24, "b": 25, "name": "陸續離場"}, {"a": 25, "b": 25.5, "name": "全場淨空"}, {"a": 25.5, "b": 26, "name": "全場淨空"}, {"a": 26, "b": 27, "name": "收尾"}]};
 const DAY = Date.parse('2026-12-31T00:00:00+08:00'), START = 17, END = 27;
 const JUMP = [[17,'開場'],[18,'第一輪'],[21,'轉場'],[21.5,'第二輪'],[23,'啤酒比賽'],[24,'跨年'],[25,'淨空']];
 const $ = id => document.getElementById(id);
@@ -156,10 +167,11 @@ const color = c => `--c:var(--${c})`;
 const idle = c => c === '休' || c === '班';
 const at = (list, t) => { const i = list.findIndex(x => t < x.b); return i < 0 ? list.length - 1 : i; };
 const realT = () => (Date.now() - DAY) / 36e5;
-const onAir = () => { const r = realT(); return r >= START && r < END; };
+const nowT = () => Math.min(END - .001, Math.max(START, realT()));
+const narrow = matchMedia('(max-width:1100px)');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-let t = 18, mode = 'still', who = null, table = false, sig = '', last = 0;
+let t = nowT(), mode = 'live', touched = 0, who = null, table = false, sig = '';
 let done = {};
 try { done = JSON.parse(localStorage.getItem('nye2026') || '{}'); } catch (e) {}
 
@@ -197,6 +209,19 @@ function board() {
   }</tbody></table></div>`;
 }
 
+function night() {
+  const now = at(DATA.phases, t);
+  return DATA.phases.map((f, k) => {
+    const all = DATA.people.map(p => ({ p, b: p.blocks[at(p.blocks, f.a)] }));
+    const off = (c, label) => { const n = all.filter(x => x.b.code === c).map(x => esc(x.p.name)); return n.length ? `<p class="rest">${label}：${n.join('、')}</p>` : ''; };
+    return `<section class="ph ${k === now ? 'on' : k < now ? 'past' : ''}"><h3><span class="num">${hm(f.a)}</span>${esc(f.name)}</h3><div class="grid">${
+      all.filter(x => !idle(x.b.code)).map(({ p, b }) => `<button class="cell" data-n="${esc(p.name)}" style="${color(b.code)}"><b>${esc(p.name)}・${cover(b) || esc(p.role)}</b><span class="task">${esc(b.text)}</span></button>`).join('')
+    }</div>${off('休', '休息')}${off('班', '下班')}</section>`;
+  }).join('');
+}
+
+const center = el => { const box = el.parentNode; box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; };
+
 function solo(p) {
   const i = at(p.blocks, t), b = p.blocks[i], n = p.blocks[i + 1];
   return `<div class="solo"><section class="now">
@@ -214,35 +239,41 @@ function solo(p) {
 
 function draw() {
   const f = DATA.phases[at(DATA.phases, t)];
-  const key = [who ? who.name : '', table, f.a].join('|');
+  const key = [who ? who.name : '', table, f.a, narrow.matches].join('|');
   const moved = key !== sig;
   if (moved) {
     const old = document.querySelector('.board'), x = old ? old.scrollLeft : 0, y = old ? old.scrollTop : 0;
     sig = key;
     tabs();
+    center($('tabs').querySelector('[aria-pressed=true]'));
     $('view').innerHTML = who ? solo(who)
-      : table ? board() : cards();
+      : table ? (narrow.matches ? night() : board()) : cards();
     const box = document.querySelector('.board');
     if (box) {
       box.scrollLeft = x; box.scrollTop = y;
       const on = box.querySelector('.on');
       box.scrollTo({ top: on.offsetTop - 130, behavior: calm ? 'auto' : 'smooth' });
     }
+    const ph = document.querySelector('.ph.on');
+    if (ph && ph.previousElementSibling) scrollTo({ top: ph.getBoundingClientRect().top + scrollY - 64, behavior: calm ? 'auto' : 'smooth' });
     if (who && innerWidth > 760) {
       const on = document.querySelector('.step.on');
       scrollTo({ top: on.getBoundingClientRect().top + scrollY - innerHeight * .35, behavior: calm ? 'auto' : 'smooth' });
     }
-    $('phase').textContent = f.name;
     document.body.classList.toggle('beer', f.name === '啤酒比賽');
     let j = 0;
     JUMP.forEach((x, k) => { if (t >= x[0] - 1e-6) j = k; });
     [...$('jump').children].forEach((b, k) => b.classList.toggle('on', k === j));
+    center($('jump').children[j]);
   }
   const live = mode === 'live';
-  $('clock').textContent = $('t2').textContent = hm(t);
+  const r = realT(), early = live && r < START, over = live && r >= END;
+  $('clock').textContent = hm(live ? (r % 24 + 24) % 24 : t);
+  $('t2').textContent = hm(t);
+  $('phase').textContent = early ? '準備開場' : over ? '收工' : f.name;
   const s = Math.ceil((24 - t) * 3600);
-  $('sub').textContent = live && s > 0 && s <= 600 ? `倒數 ${Math.floor(s / 60)}:${pad(s % 60)}`
-    : `${hm(f.a)}–${hm(f.b)}・剩 ${left(f.b - t)}${live ? '' : '・預演'}`;
+  $('sub').textContent = early ? `17:00 開始・還有 ${left(START - r)}` : over ? '今天辛苦了' : live && s > 0 && s <= 600 ? `倒數 ${Math.floor(s / 60)}:${pad(s % 60)}`
+    : `${hm(f.a)}–${hm(f.b)}・剩 ${left(f.b - t)}${live ? '' : '・翻看中'}`;
   document.querySelectorAll('.bar').forEach(b => {
     b.style.transform = `scaleX(${Math.min(1, Math.max(0, (t - b.dataset.a) / (b.dataset.b - b.dataset.a)))})`;
   });
@@ -252,22 +283,15 @@ function draw() {
   }
   if (who) {
     const i = at(who.blocks, t), b = who.blocks[i], el = document.querySelectorAll('.step')[i];
-    $('left').textContent = b.code === '班' ? '今天辛苦了' : `到 ${hm(b.b)}，還有 ${left(b.b - t)}`;
+    $('left').textContent = early ? '17:00 開始' : b.code === '班' ? '今天辛苦了' : `到 ${hm(b.b)}，還有 ${left(b.b - t)}`;
     const y = el.offsetTop + el.offsetHeight * Math.min(1, (t - b.a) / (b.b - b.a));
     $('fill').style.height = y + 'px'; $('dot').style.transform = `translateY(${y}px)`;
   }
   $('scrub').value = t;
-  $('go').textContent = mode === 'play' ? '❚❚ 暫停' : '▶ 預演';
-  $('live').hidden = live || !onAir();
+  $('live').hidden = live;
 }
 
 function tick(ms) {
-  if (mode === 'play') {
-    t = Math.min(END - .001, t + (ms - last) / 1000 / 7);
-    if (t >= END - .002) mode = 'still';
-    draw();
-  }
-  last = ms;
   sky(ms);
   requestAnimationFrame(tick);
 }
@@ -308,7 +332,7 @@ function sky(ms) {
 function pick(name, all) { table = !!all; history.replaceState(null, '', name ? '#' + encodeURIComponent(name) : location.pathname + location.search); fromHash(); if (!name || innerWidth <= 760) scrollTo(0, 0); draw(); }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.n, b.dataset.m); };
 $('view').onclick = e => {
-  const c = e.target.closest('.card');
+  const c = e.target.closest('[data-n]');
   if (c) pick(c.dataset.n);
 };
 $('view').onchange = e => {
@@ -316,23 +340,16 @@ $('view').onchange = e => {
   done[e.target.dataset.k] = e.target.checked;
   try { localStorage.setItem('nye2026', JSON.stringify(done)); } catch (x) {}
 };
-$('go').onclick = () => { if (mode === 'play') mode = 'still'; else { if (t >= END - .01) t = START; mode = 'play'; } draw(); };
-$('live').onclick = () => { mode = 'live'; t = realT(); draw(); };
-$('scrub').oninput = e => { mode = 'still'; t = Math.min(END - .001, +e.target.value); draw(); };
+const goLive = () => { mode = 'live'; t = nowT(); draw(); };
+$('live').onclick = goLive;
+addEventListener('pointerdown', () => { touched = Date.now(); });
+$('scrub').oninput = e => { mode = 'still'; touched = Date.now(); t = Math.min(END - .001, +e.target.value); draw(); };
 $('jump').innerHTML = JUMP.map(([x, n]) => `<button data-t="${x}"><span class="num">${hm(x)}</span> ${n}</button>`).join('');
 $('jump').onclick = e => { const b = e.target.closest('button'); if (b) { mode = 'still'; t = +b.dataset.t; draw(); } };
 addEventListener('hashchange', () => { fromHash(); draw(); });
 addEventListener('resize', () => { size(); draw(); });
 
-let wasOn = false;
-setInterval(() => {
-  const on = onAir();
-  if (on && !wasOn) mode = 'live';
-  if (!on && mode === 'live') mode = 'still';
-  wasOn = on;
-  if (mode === 'live') { t = realT(); draw(); }
-}, 1000);
-if (onAir()) { mode = 'live'; wasOn = true; t = realT(); }
+setInterval(() => { if (mode === 'live' || Date.now() - touched > 60000) goLive(); }, 1000);
 fromHash(); size(); draw();
 requestAnimationFrame(tick);
 }
