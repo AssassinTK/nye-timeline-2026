@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>跨年時間軸</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#052029">
+<style>
+:root{color-scheme:dark;--bg:#052029;--up:#0b303b;--line:#1f4c58;--ink:#f2fbfa;--dim:#9fc0c4;--hot:#ff5a4e;
+--D:#ffe94a;--B:#a9c4ff;--S:#5fe9ec;--J:#ffb27a;--R:#b4eb93}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding:80px 0 170px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.num{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pad{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));max-width:1320px;margin:auto}
+
+header{position:relative;height:118px;overflow:hidden;background:linear-gradient(#041a24,#0d4350)}
+header canvas,header svg.city{position:absolute;inset:0;width:100%;height:100%}
+header .pad{position:relative;height:100%;display:flex;align-items:center;gap:28px}
+#clock{flex:none;font-size:clamp(60px,9vw,96px);font-weight:800;line-height:1;letter-spacing:-.03em}
+#phase{font-size:clamp(20px,3vw,34px);font-weight:800;line-height:1.15;margin:0}
+#sub{color:#c9e4e5;margin:4px 0 0}
+#mug{width:78px;flex:none;margin-left:auto;display:none}
+.beer #mug{display:block}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .pad{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav button{flex:1 0 auto;padding:0 16px;border-radius:22px;background:var(--up);font-weight:700;white-space:nowrap;border-bottom:3px solid var(--c,#fff)}
+nav button[aria-pressed=true]{background:var(--c,#fff);color:#052029}
+
+main{padding-top:14px}
+.task,.step p,td{word-break:keep-all;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{position:relative;overflow:hidden;text-align:left;border-radius:18px;padding:10px 16px 14px;min-height:126px;background:var(--c);color:#052029;display:flex;flex-direction:column}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:14px}
+.card .top b{font-size:22px}
+.card .task{font-size:19px;font-weight:800;line-height:1.25;margin:3px 0;white-space:pre-line}
+.card .next{margin-top:auto;font-size:14px;font-weight:600}
+.idle{background:var(--up);color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
+.bar{position:absolute;left:0;bottom:0;height:6px;width:100%;transform-origin:0 0;background:rgba(5,32,41,.55)}
+.idle .bar{background:var(--line)}
+
+.board{overflow:auto;max-height:calc(100vh - 318px);min-height:360px;border:1px solid var(--line);border-radius:14px}
+table{table-layout:fixed;border-collapse:separate;border-spacing:3px;width:100%;min-width:1080px;font-size:13.5px;line-height:1.3}
+th{position:sticky;top:0;z-index:2;background:var(--c,var(--bg));color:#052029;padding:7px 4px;font-size:15px;border-radius:6px}
+th small{display:block;font-size:13px;font-weight:600}
+td{background:var(--c);color:#052029;font-weight:600;text-align:center;padding:7px 5px;border-radius:6px;white-space:pre-line;height:56px}
+td.idle{font-weight:400}
+td.when,th.when{position:sticky;left:0;z-index:1;background:var(--bg);color:var(--ink);width:104px;font-size:13px}
+th.when{z-index:3}
+td.when b{display:block;font-size:16px}
+tr.on td{box-shadow:0 0 0 3px #fff}
+tr.on td.when{background:var(--hot);color:#fff}
+tr.past td{opacity:.38}
+tr.past td.when{opacity:1;color:var(--dim)}
+
+.solo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.now{position:sticky;top:84px}
+.big{border-radius:24px;padding:22px 24px 30px;background:var(--c);color:#052029;position:relative;overflow:hidden}
+.big.idle{color:var(--ink)}
+.big .who{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.big h2{font-size:44px;line-height:1;margin:0}
+.big .task{font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.25;white-space:pre-line;margin:18px 0 12px}
+.big .left{font-size:18px;font-weight:700}
+.big .bar{height:12px}
+.then{margin:14px 4px 0;color:var(--dim)}
+.then b{color:var(--ink);font-size:18px}
+h3{font-size:18px;margin:24px 4px 8px}
+.job{display:flex;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);min-height:52px;cursor:pointer}
+.job input{width:26px;height:26px;flex:none;accent-color:var(--hot);margin:0}
+.job span{display:block;color:var(--dim);font-size:14px}
+.job:has(input:checked) b{text-decoration:line-through;opacity:.6}
+
+.rail{position:relative;padding-left:78px}
+.rail:before{content:"";position:absolute;left:65px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--line)}
+#fill{position:absolute;left:65px;top:0;width:4px;border-radius:2px;background:var(--hot)}
+#dot{position:absolute;left:56px;top:0;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--hot);border:4px solid #fff;z-index:2}
+.step{position:relative;border-radius:14px;margin-bottom:8px;padding:11px 16px;background:var(--up);border-left:8px solid var(--c);transition:background .3s,color .3s}
+.step .at{color:var(--ink);position:absolute;left:-86px;top:10px;font-weight:700;width:58px}
+.step p{margin:0;font-weight:700;font-size:17px;white-space:pre-line}
+.step small{font-size:14px;color:var(--dim)}
+.step.off{border-left:8px solid var(--line)}
+.step.off p{color:var(--dim);font-weight:400}
+.step.past{opacity:.45}
+.step.on{background:var(--c);color:#052029}
+.step.on small{color:#052029}
+.step.on.off{background:var(--line)}
+.step.on.off p,.step.on.off small{color:var(--ink)}
+
+footer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#03161d;border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.play{display:flex;gap:14px;align-items:center}
+#go{flex:none;min-width:104px;border-radius:24px;background:var(--hot);color:#fff;font-weight:800;padding:0 18px}
+#t2{flex:none;font-size:22px;font-weight:800}
+#live{flex:none;border-radius:24px;border:1px solid var(--line);padding:0 16px;font-weight:700}
+#live[hidden]{display:none}
+input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--hot)}
+.jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:4px}
+.jump button{flex:1 0 auto;padding:0 12px;border-radius:12px;background:var(--up);font-size:14px;white-space:nowrap}
+.jump button.on{background:var(--ink);color:var(--bg);font-weight:700}
+
+@media(max-width:760px){
+header{height:138px}header .pad{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}#mug{width:60px;position:absolute;right:20px;top:26px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px 12px 15px}.card .task{font-size:16px}
+.solo{grid-template-columns:minmax(0,1fr)}.now{position:static}.big h2{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.step{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg class="city" viewBox="0 0 1200 190" preserveAspectRatio="xMaxYMax meet" overflow="visible" aria-hidden="true">
+    <path fill="#0a3843" d="M560 190v-38h44v-20h52v28h36v-46h40v34h58v-24h46v40h52v190h270v-190h34v-34h48v22h60v60z"/>
+    <g fill="#021218">
+      <path d="M968 190l5-42h54l5 42zM973 148l-6-14h66l-6 14zM976 134l-7-13h62l-7 13zM976 121l-7-13h62l-7 13zM976 108l-7-13h62l-7 13zM976 95l-7-13h62l-7 13zM976 82l-7-13h62l-7 13zM976 69l-7-13h62l-7 13zM976 56l-7-13h62l-7 13zM986 43v-9h28v9zM997 34l2-30h2l2 30z"/>
+      <path d="M-3000 190v-10H0q60-12 130 0t150 0 150 0 150-2 150 2 150-2 150 0 170-6v18z"/>
+    </g>
+    <path fill="#ffe94a" d="M982 126h6v3h-6zM1004 100h6v3h-6zM990 74h6v3h-6zM1010 126h6v3h-6zM984 158h5v4h-5zM1008 166h5v4h-5zM996 48h6v3h-6z"/>
+  </svg>
+  <div class="pad">
+    <div id="clock" class="num">18:00</div>
+    <div><p id="phase"></p><p id="sub"></p></div>
+    <svg id="mug" viewBox="0 0 92 110" aria-hidden="true">
+      <path fill="none" stroke="#fff" stroke-width="8" d="M64 38h12q10 0 10 10v24q0 10-10 10H64"/>
+      <path fill="#0d4350" stroke="#fff" stroke-width="5" d="M10 20h54v80q0 6-6 6H16q-6 0-6-6z"/>
+      <rect id="beer" x="14" width="46" fill="#ffc22e"/>
+      <path fill="#fff" d="M6 24q0-12 12-12 5-9 16-7 10-5 17 5 15-1 15 13 0 9-9 9-5 0-8-4-5 9-13 4-6 6-13 0-16 8-17-8z"/>
+    </svg>
+  </div>
+</header>
+<nav aria-label="選人"><div class="pad" id="tabs"></div></nav>
+<main class="pad" id="view"></main>
+<footer><div class="pad">
+  <div class="play">
+    <button id="go">▶ 預演</button>
+    <span id="t2" class="num"></span>
+    <input id="scrub" type="range" min="17" max="27" step="0.0166667" aria-label="拖曳時間">
+    <button id="live" hidden>回到現在</button>
+  </div>
+  <div class="jump" id="jump"></div>
+</div></footer>
+<script>
+{
+const DATA = {"people": [{"name": "桑", "tag": "", "role": "duty", "code": "D", "hours": "11–15／18–24", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "D", "text": "帶位\n說明掃碼點餐", "cover": ""}, {"a": 19, "b": 20, "code": "D", "text": "巡場\n看出餐進度", "cover": ""}, {"a": 20, "b": 20.5, "code": "休", "text": "休息", "cover": ""}, {"a": 20.5, "b": 21, "code": "D", "text": "桌邊結帳\n清場", "cover": ""}, {"a": 21, "b": 21.5, "code": "D", "text": "跨年投影\n確認各站就位", "cover": ""}, {"a": 21.5, "b": 22, "code": "D", "text": "帶位\n確認各站就位", "cover": ""}, {"a": 22, "b": 22.5, "code": "D", "text": "開發票、巡場", "cover": ""}, {"a": 22.5, "b": 23, "code": "D", "text": "關帳\n廁所檢查表", "cover": ""}, {"a": 23, "b": 23.5, "code": "D", "text": "啤酒比賽主持", "cover": ""}, {"a": 23.5, "b": 24, "code": "D", "text": "準備跨年倒數\n00:00 duty 交法蘭", "cover": ""}, {"a": 24, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "關帳・發票", "a": 22.5, "b": 23, "done": "帳關完"}]}, {"name": "貝蒂", "tag": "", "role": "吧台", "code": "B", "hours": "17–19／20–03", "blocks": [{"a": 17, "b": 18, "code": "B", "text": "吧台備料、開場", "cover": ""}, {"a": 18, "b": 19, "code": "B", "text": "出杯", "cover": ""}, {"a": 19, "b": 20, "code": "休", "text": "休息", "cover": ""}, {"a": 20, "b": 20.5, "code": "B", "text": "出杯", "cover": ""}, {"a": 20.5, "b": 21, "code": "B", "text": "準備第二輪酒水", "cover": ""}, {"a": 21, "b": 21.5, "code": "B", "text": "吧台準備飲品\n第二輪酒水上台", "cover": ""}, {"a": 21.5, "b": 22, "code": "B", "text": "出酒水", "cover": ""}, {"a": 22, "b": 22.5, "code": "B", "text": "視情況補酒水", "cover": ""}, {"a": 22.5, "b": 23, "code": "B", "text": "備比賽啤酒、杯子\n視情況補酒水", "cover": ""}, {"a": 23, "b": 23.5, "code": "B", "text": "比賽倒酒\n補最後一次酒水", "cover": ""}, {"a": 23.5, "b": 24, "code": "B", "text": "倒數出酒\n開始收吧", "cover": ""}, {"a": 24, "b": 25, "code": "B", "text": "收吧", "cover": ""}, {"a": 25, "b": 25.5, "code": "B", "text": "酒水盤點", "cover": ""}, {"a": 25.5, "b": 26, "code": "B", "text": "吧台收尾\n收佈置、關投影", "cover": ""}, {"a": 26, "b": 27, "code": "B", "text": "set 桌\n最後巡視、鎖門", "cover": ""}], "closing": [{"station": "吧台", "a": 23.5, "b": 26, "done": "收吧、盤點、台面收尾"}, {"station": "L1L2 窗邊佈置", "a": 25.5, "b": 26, "done": "佈置拆下收好"}, {"station": "投影・布幕", "a": 25.5, "b": 26, "done": "投影關機、布幕收起"}, {"station": "set 桌・鎖門", "a": 26, "b": 27, "done": "隔天桌面就位、鎖門"}]}, {"name": "法蘭", "tag": "", "role": "沙漠", "code": "S", "hours": "12–16／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "S", "text": "協助掃碼點餐\n走餐、走飲料", "cover": ""}, {"a": 19, "b": 20, "code": "S", "text": "巡桌、加點、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "S", "text": "兼 duty 拉 call\n沙漠收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "S", "text": "L1、L2 窗邊\n佈置", "cover": ""}, {"a": 21.5, "b": 22, "code": "S", "text": "帶位、說明自助", "cover": ""}, {"a": 22, "b": 22.5, "code": "S", "text": "收桌、收空盤", "cover": ""}, {"a": 22.5, "b": 23, "code": "S", "text": "收桌\n收比賽報名", "cover": ""}, {"a": 23, "b": 23.5, "code": "S", "text": "比賽量距離、記分\n確認參賽者滿18歲", "cover": ""}, {"a": 23.5, "b": 24, "code": "S", "text": "倒數就位\n門口、戶外", "cover": ""}, {"a": 24, "b": 25, "code": "D", "text": "巡場送客\n確認各站進度", "cover": "duty"}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}, {"name": "芃萱", "tag": "", "role": "沙漠", "code": "S", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "S", "text": "走餐、走飲料\n收空盤", "cover": ""}, {"a": 19, "b": 20, "code": "S", "text": "走餐、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "S", "text": "收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "S", "text": "L1、L2 窗邊\n佈置", "cover": ""}, {"a": 21.5, "b": 22, "code": "S", "text": "帶位、發餐盤", "cover": ""}, {"a": 22, "b": 23, "code": "S", "text": "收空盤、補備品", "cover": ""}, {"a": 23, "b": 23.5, "code": "S", "text": "收比賽空杯\n沙漠收空盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "S", "text": "倒數就位\n整理桌面", "cover": ""}, {"a": 24, "b": 25, "code": "S", "text": "沙漠區\n收桌、撤黑籃\n抓沙漠餐具", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "沙漠區", "a": 24, "b": 25, "done": "收桌、撤黑籃、餐具抓回碗區"}]}, {"name": "奕宣", "tag": "", "role": "叢林", "code": "J", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "J", "text": "協助掃碼點餐\n走餐、走飲料", "cover": ""}, {"a": 19, "b": 20, "code": "J", "text": "巡桌、加點、收桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "J", "text": "拉 call、收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "J", "text": "結帳、收桌", "cover": ""}, {"a": 21, "b": 21.5, "code": "J", "text": "G4G5 set IBM桌\n桌巾、餐盤、立牌", "cover": ""}, {"a": 21.5, "b": 22, "code": "J", "text": "帶位、說明自助\n顧 G4G5 buffet", "cover": ""}, {"a": 22, "b": 22.5, "code": "休", "text": "休息", "cover": ""}, {"a": 22.5, "b": 23, "code": "J", "text": "巡 G4G5 buffet\n少於1/3 call菜口", "cover": ""}, {"a": 23, "b": 23.5, "code": "J", "text": "整理桌面\nG4G5 收空盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "J", "text": "倒數就位\n整理桌面", "cover": ""}, {"a": 24, "b": 25, "code": "J", "text": "叢林\n收桌、撤黑籃\n抓叢林餐具", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "叢林區", "a": 24, "b": 25, "done": "收桌、撤黑籃、餐具抓回碗區"}]}, {"name": "勇慶", "tag": "第一天", "role": "叢林", "code": "J", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "J", "text": "跟著奕宣\n認桌號、走餐、收空盤", "cover": ""}, {"a": 19, "b": 20, "code": "J", "text": "跟著奕宣\n收桌、擦桌", "cover": ""}, {"a": 20, "b": 20.5, "code": "J", "text": "跟著奕宣\n收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "J", "text": "跟著奕宣\n收桌、撤黑籃", "cover": ""}, {"a": 21, "b": 21.5, "code": "J", "text": "跟著奕宣\nG4G5 set IBM桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "J", "text": "跟著奕宣\n發餐盤、顧 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "休", "text": "休息", "cover": ""}, {"a": 22.5, "b": 23, "code": "J", "text": "跟著奕宣\n叢林收桌、收空盤", "cover": ""}, {"a": 23, "b": 23.5, "code": "J", "text": "跟著奕宣\n整理桌面", "cover": ""}, {"a": 23.5, "b": 24, "code": "J", "text": "跟著奕宣\n倒數就位", "cover": ""}, {"a": 24, "b": 25, "code": "J", "text": "跟著奕宣\nG4G5 收空盤\n空菜盤先撤", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}, {"name": "Yuna", "tag": "", "role": "跑菜1", "code": "R", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 19, "code": "R", "text": "走餐", "cover": ""}, {"a": 19, "b": 20.5, "code": "R", "text": "走餐、洗碗", "cover": ""}, {"a": 20.5, "b": 21, "code": "S", "text": "收桌、結帳", "cover": "沙漠"}, {"a": 21, "b": 21.5, "code": "R", "text": "第一輪收桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "上菜到 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "J", "text": "巡 G4G5 buffet\n少於1/3 call菜口", "cover": "叢林"}, {"a": 22.5, "b": 23, "code": "休", "text": "休息", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "收大碗盤", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "收盤、洗碗", "cover": ""}, {"a": 24, "b": 25, "code": "R", "text": "收大碗盤\n00:30 起收戶外", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": [{"station": "戶外", "a": 24.5, "b": 25, "done": "桌椅收齊、垃圾清掉、桌面擦過"}]}, {"name": "胖", "tag": "", "role": "跑菜2", "code": "R", "hours": "17–20／21–03", "blocks": [{"a": 17, "b": 18, "code": "D", "text": "開場檢查\n掃碼立牌、餐具、桌面", "cover": "duty"}, {"a": 18, "b": 19, "code": "R", "text": "走餐\n回收餐盤", "cover": ""}, {"a": 19, "b": 20, "code": "B", "text": "出杯", "cover": "吧台"}, {"a": 20, "b": 21, "code": "休", "text": "休息", "cover": ""}, {"a": 21, "b": 21.5, "code": "R", "text": "第一輪收桌", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "上菜到 G4G5", "cover": ""}, {"a": 22, "b": 22.5, "code": "J", "text": "叢林收空盤\n走餐 G4G5", "cover": "叢林"}, {"a": 22.5, "b": 23, "code": "R", "text": "走餐 G4G5\n兼洗碗", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "撤黑籃、擦餐具", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "擦餐具", "cover": ""}, {"a": 24, "b": 25, "code": "S", "text": "幫沙漠\n收桌、撤黑籃", "cover": "沙漠"}, {"a": 25, "b": 25.5, "code": "D", "text": "兩區剩桌收完\nG4G5 撤桌歸位", "cover": "duty"}, {"a": 25.5, "b": 26, "code": "R", "text": "掃廁所\n洗剩下的碗", "cover": ""}, {"a": 26, "b": 27, "code": "R", "text": "大碗盤歸大庫房\n餐具裝耐熱袋\n倒垃圾、拍重量表", "cover": ""}], "closing": [{"station": "廁所", "a": 25.5, "b": 26, "done": "掃地、清垃圾、補衛生紙"}, {"station": "G4G5 buffet", "a": 25, "b": 25.5, "done": "撤桌、set 回原位"}, {"station": "碗區・大碗盤", "a": 26, "b": 27, "done": "剩下的洗完、大碗盤歸大庫房"}, {"station": "垃圾", "a": 26, "b": 27, "done": "倒垃圾、拍重量表給貝歐"}]}, {"name": "小羊", "tag": "", "role": "跑菜3", "code": "R", "hours": "16–17／18–01", "blocks": [{"a": 17, "b": 18, "code": "休", "text": "休息", "cover": ""}, {"a": 18, "b": 20.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 20.5, "b": 21, "code": "S", "text": "收桌、撤黑籃", "cover": "沙漠"}, {"a": 21, "b": 21.5, "code": "R", "text": "洗碗、備餐盤", "cover": ""}, {"a": 21.5, "b": 22, "code": "R", "text": "備餐盤、洗碗\n沒事出來收桌", "cover": ""}, {"a": 22, "b": 22.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 22.5, "b": 23, "code": "休", "text": "休息", "cover": ""}, {"a": 23, "b": 23.5, "code": "R", "text": "洗碗\n沒事出來收桌", "cover": ""}, {"a": 23.5, "b": 24, "code": "R", "text": "洗碗", "cover": ""}, {"a": 24, "b": 25, "code": "R", "text": "洗碗\n大碗盤歸大庫房", "cover": ""}, {"a": 25, "b": 27, "code": "班", "text": "下班", "cover": ""}], "closing": []}], "phases": [{"a": 17, "b": 18, "name": "開場"}, {"a": 18, "b": 19, "name": "第一輪進場"}, {"a": 19, "b": 20, "name": "第一輪用餐"}, {"a": 20, "b": 20.5, "name": "陸續拉call"}, {"a": 20.5, "b": 21, "name": "陸續離場"}, {"a": 21, "b": 21.5, "name": "轉場・全員上"}, {"a": 21.5, "b": 22, "name": "第二輪進場・全員就位"}, {"a": 22, "b": 22.5, "name": "自助用餐"}, {"a": 22.5, "b": 23, "name": "自助用餐"}, {"a": 23, "b": 23.5, "name": "啤酒比賽"}, {"a": 23.5, "b": 24, "name": "倒數看煙火"}, {"a": 24, "b": 25, "name": "陸續離場"}, {"a": 25, "b": 25.5, "name": "全場淨空"}, {"a": 25.5, "b": 26, "name": "全場淨空"}, {"a": 26, "b": 27, "name": "收尾"}]};
+const DAY = Date.parse('2026-12-31T00:00:00+08:00'), START = 17, END = 27;
+const JUMP = [[17,'開場'],[18,'第一輪'],[21,'轉場'],[21.5,'第二輪'],[23,'啤酒比賽'],[24,'跨年'],[25,'淨空']];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pad = n => String(n).padStart(2, '0');
+const hm = t => { const m = Math.floor(t * 60 + 1e-3); return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60); };
+const left = h => { const m = Math.max(1, Math.ceil(h * 60 - 1e-3)); return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`; };
+const color = c => `--c:var(--${c})`;
+const idle = c => c === '休' || c === '班';
+const at = (list, t) => { const i = list.findIndex(x => t < x.b); return i < 0 ? list.length - 1 : i; };
+const realT = () => (Date.now() - DAY) / 36e5;
+const onAir = () => { const r = realT(); return r >= START && r < END; };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let t = 18, mode = 'still', who = null, table = false, sig = '', last = 0;
+let done = {};
+try { done = JSON.parse(localStorage.getItem('nye2026') || '{}'); } catch (e) {}
+
+function fromHash() {
+  const name = decodeURIComponent(location.hash.slice(1));
+  who = DATA.people.find(p => p.name === name) || null;
+  sig = '';
+}
+
+function tabs() {
+  $('tabs').innerHTML = `<button data-n="" aria-pressed="${!who && !table}">全員現在</button><button data-n="" data-m="1" aria-pressed="${!who && table}">全員整晚</button>` + DATA.people.map(p =>
+    `<button data-n="${esc(p.name)}" style="${color(p.code)}" aria-pressed="${who === p}">${esc(p.name)}</button>`).join('');
+}
+
+const cover = b => b.cover ? `支援${esc(b.cover)}` : '';
+
+function cards() {
+  return `<div class="cards">${DATA.people.map(p => {
+    const i = at(p.blocks, t), b = p.blocks[i], n = p.blocks[i + 1];
+    return `<button class="card ${idle(b.code) ? 'idle' : ''}" data-n="${esc(p.name)}" style="${color(b.code)}">
+      <span class="top"><b>${esc(p.name)}</b><span>${cover(b) || esc(p.role)}</span></span>
+      <span class="task">${esc(b.text)}</span>
+      <span class="next">${n ? `<span class="num">${hm(n.a)}</span> ${esc(n.text.split('\n')[0])}` : ''}</span>
+      <span class="bar" data-a="${b.a}" data-b="${b.b}"></span></button>`;
+  }).join('')}</div>`;
+}
+
+function board() {
+  const now = at(DATA.phases, t);
+  return `<div class="board"><table><thead><tr><th class="when">時間</th>${DATA.people.map(p =>
+    `<th style="${color(p.code)}">${esc(p.name)}<small>${esc(p.role)}</small></th>`).join('')}</tr></thead><tbody>${
+    DATA.phases.map((f, k) => `<tr class="${k === now ? 'on' : k < now ? 'past' : ''}"><td class="when"><b class="num">${hm(f.a)}</b>${esc(f.name)}</td>${
+      DATA.people.map(p => { const b = p.blocks[at(p.blocks, f.a)];
+        return `<td class="${idle(b.code) ? 'idle' : ''}" style="${idle(b.code) ? '' : color(b.code)}">${esc(b.text)}</td>`; }).join('')}</tr>`).join('')
+  }</tbody></table></div>`;
+}
+
+function solo(p) {
+  const i = at(p.blocks, t), b = p.blocks[i], n = p.blocks[i + 1];
+  return `<div class="solo"><section class="now">
+    <div class="big ${idle(b.code) ? 'idle' : ''}" style="${color(b.code)}">
+      <div class="who"><h2>${esc(p.name)}</h2><span>${cover(b) || esc(p.role)}${p.tag ? `・${esc(p.tag)}` : ''}</span></div>
+      <div class="task">${esc(b.text)}</div><div class="left" id="left"></div>
+      <span class="bar" data-a="${b.a}" data-b="${b.b}"></span></div>
+    ${n ? `<p class="then">接下來 <span class="num">${hm(n.a)}</span><br><b>${esc(n.text.replace(/\n/g, '・'))}</b></p>` : ''}
+    ${p.closing.length ? `<h3>收場負責</h3>${p.closing.map(c => `<label class="job"><input type="checkbox" data-k="${esc(c.station)}" ${done[c.station] ? 'checked' : ''}>
+      <div><b>${esc(c.station)}</b><span><span class="num" style="display:inline">${hm(c.a)}–${hm(c.b)}</span>　${esc(c.done)}</span></div></label>`).join('')}` : ''}
+  </section><section class="rail"><i id="fill"></i><i id="dot"></i>${p.blocks.map((x, k) =>
+    `<div class="step ${idle(x.code) ? 'off' : ''} ${k < i ? 'past' : k === i ? 'on' : ''}" style="${color(x.code)};min-height:${Math.round(44 + (x.b - x.a) * 36)}px">
+      <span class="at num">${hm(x.a)}</span><p>${esc(x.text)}</p><small>${left(x.b - x.a)}${x.cover ? `・${cover(x)}` : ''}</small></div>`).join('')}</section></div>`;
+}
+
+function draw() {
+  const f = DATA.phases[at(DATA.phases, t)];
+  const key = [who ? who.name : '', table, f.a].join('|');
+  const moved = key !== sig;
+  if (moved) {
+    const old = document.querySelector('.board'), x = old ? old.scrollLeft : 0, y = old ? old.scrollTop : 0;
+    sig = key;
+    tabs();
+    $('view').innerHTML = who ? solo(who)
+      : table ? board() : cards();
+    const box = document.querySelector('.board');
+    if (box) {
+      box.scrollLeft = x; box.scrollTop = y;
+      const on = box.querySelector('.on');
+      box.scrollTo({ top: on.offsetTop - 130, behavior: calm ? 'auto' : 'smooth' });
+    }
+    if (who && innerWidth > 760) {
+      const on = document.querySelector('.step.on');
+      scrollTo({ top: on.getBoundingClientRect().top + scrollY - innerHeight * .35, behavior: calm ? 'auto' : 'smooth' });
+    }
+    $('phase').textContent = f.name;
+    document.body.classList.toggle('beer', f.name === '啤酒比賽');
+    let j = 0;
+    JUMP.forEach((x, k) => { if (t >= x[0] - 1e-6) j = k; });
+    [...$('jump').children].forEach((b, k) => b.classList.toggle('on', k === j));
+  }
+  const live = mode === 'live';
+  $('clock').textContent = $('t2').textContent = hm(t);
+  const s = Math.ceil((24 - t) * 3600);
+  $('sub').textContent = live && s > 0 && s <= 600 ? `倒數 ${Math.floor(s / 60)}:${pad(s % 60)}`
+    : `${hm(f.a)}–${hm(f.b)}・剩 ${left(f.b - t)}${live ? '' : '・預演'}`;
+  document.querySelectorAll('.bar').forEach(b => {
+    b.style.transform = `scaleX(${Math.min(1, Math.max(0, (t - b.dataset.a) / (b.dataset.b - b.dataset.a)))})`;
+  });
+  if (f.name === '啤酒比賽') {
+    const h = 78 * (1 - (t - f.a) / (f.b - f.a));
+    $('beer').setAttribute('y', 102 - h); $('beer').setAttribute('height', h);
+  }
+  if (who) {
+    const i = at(who.blocks, t), b = who.blocks[i], el = document.querySelectorAll('.step')[i];
+    $('left').textContent = b.code === '班' ? '今天辛苦了' : `到 ${hm(b.b)}，還有 ${left(b.b - t)}`;
+    const y = el.offsetTop + el.offsetHeight * Math.min(1, (t - b.a) / (b.b - b.a));
+    $('fill').style.height = y + 'px'; $('dot').style.transform = `translateY(${y}px)`;
+  }
+  $('scrub').value = t;
+  $('go').textContent = mode === 'play' ? '❚❚ 暫停' : '▶ 預演';
+  $('live').hidden = live || !onAir();
+}
+
+function tick(ms) {
+  if (mode === 'play') {
+    t = Math.min(END - .001, t + (ms - last) / 1000 / 7);
+    if (t >= END - .002) mode = 'still';
+    draw();
+  }
+  last = ms;
+  sky(ms);
+  requestAnimationFrame(tick);
+}
+
+const cv = $('sky'), g = cv.getContext('2d');
+let W = 0, H = 0, sparks = [], nextBoom = 0;
+function size() {
+  const d = Math.min(2, devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+}
+const HUES = ['#ffe94a', '#5fe9ec', '#ffb27a', '#ff5a4e', '#ffffff', '#b4eb93'];
+let lastSky = 0;
+function sky(ms) {
+  if (calm) return;
+  const dt = Math.min(.05, (ms - lastSky) / 1000); lastSky = ms;
+  if (ms > nextBoom && sparks.length < 900) {
+    const party = t >= 24 && t < 24.5;
+    nextBoom = ms + (party ? 180 : 1500) + Math.random() * (party ? 200 : 1300);
+    const x = W * (.55 + Math.random() * .43), y = H * (.12 + Math.random() * .4), c = HUES[Math.floor(Math.random() * HUES.length)];
+    const n = party ? 64 : 44, v = 45 + Math.random() * 55;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, k = v * (i % 2 ? 1 : .6);
+      sparks.push({ x, y, vx: Math.cos(a) * k, vy: Math.sin(a) * k, life: 1, c });
+    }
+  }
+  g.clearRect(0, 0, W, H);
+  g.lineWidth = 2; g.lineCap = 'round';
+  sparks = sparks.filter(p => p.life > 0);
+  for (const p of sparks) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 26 * dt; p.vx *= .985; p.life -= dt * .62;
+    g.globalAlpha = Math.max(0, p.life); g.strokeStyle = p.c;
+    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .09, p.y - p.vy * .09); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
+function pick(name, all) { table = !!all; history.replaceState(null, '', name ? '#' + encodeURIComponent(name) : location.pathname + location.search); fromHash(); if (!name || innerWidth <= 760) scrollTo(0, 0); draw(); }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.n, b.dataset.m); };
+$('view').onclick = e => {
+  const c = e.target.closest('.card');
+  if (c) pick(c.dataset.n);
+};
+$('view').onchange = e => {
+  if (!e.target.dataset.k) return;
+  done[e.target.dataset.k] = e.target.checked;
+  try { localStorage.setItem('nye2026', JSON.stringify(done)); } catch (x) {}
+};
+$('go').onclick = () => { if (mode === 'play') mode = 'still'; else { if (t >= END - .01) t = START; mode = 'play'; } draw(); };
+$('live').onclick = () => { mode = 'live'; t = realT(); draw(); };
+$('scrub').oninput = e => { mode = 'still'; t = Math.min(END - .001, +e.target.value); draw(); };
+$('jump').innerHTML = JUMP.map(([x, n]) => `<button data-t="${x}"><span class="num">${hm(x)}</span> ${n}</button>`).join('');
+$('jump').onclick = e => { const b = e.target.closest('button'); if (b) { mode = 'still'; t = +b.dataset.t; draw(); } };
+addEventListener('hashchange', () => { fromHash(); draw(); });
+addEventListener('resize', () => { size(); draw(); });
+
+let wasOn = false;
+setInterval(() => {
+  const on = onAir();
+  if (on && !wasOn) mode = 'live';
+  if (!on && mode === 'live') mode = 'still';
+  wasOn = on;
+  if (mode === 'live') { t = realT(); draw(); }
+}, 1000);
+if (onAir()) { mode = 'live'; wasOn = true; t = realT(); }
+fromHash(); size(); draw();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
